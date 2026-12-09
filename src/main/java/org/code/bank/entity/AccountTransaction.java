@@ -1,0 +1,47 @@
+package org.code.bank.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.code.bank.entity.transaction.TransactionEntity;
+
+@Entity
+@Table(
+		name = "account_transactions",
+		uniqueConstraints = @UniqueConstraint(
+				name = "uk_account_transaction",
+				columnNames = { "account_id", "transaction_id" }
+		)
+)
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class AccountTransaction extends BaseEntity {
+
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "account_id", nullable = false)
+	private AccountEntity account;
+
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "transaction_id", nullable = false)
+	private TransactionEntity transaction;
+
+	@Column(nullable = false, name = "transferred-amount")
+	private Long transferredAmount;
+
+	@Column(nullable = false, name = "balance-before")
+	private Long balanceBefore;
+
+	public AccountTransaction(AccountEntity account, TransactionEntity transaction, Long transferredAmount, Long balanceBefore) {
+		this.account = account;
+		this.transaction = transaction;
+		this.transferredAmount = transferredAmount;
+		this.balanceBefore = balanceBefore;
+	}
+}
