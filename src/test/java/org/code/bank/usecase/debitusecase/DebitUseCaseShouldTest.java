@@ -30,7 +30,7 @@ import org.springframework.context.annotation.Import;
 
 @SpringBootTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import(TestcontainersConfiguration.class)
-class DebitUseCaseShould {
+class DebitUseCaseShouldTest {
 
 	@Autowired
 	private DebitUseCase debitUseCase;

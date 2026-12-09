@@ -1,5 +1,8 @@
 package org.code.bank.application;
 
+import org.code.bank.entity.AccountEntity;
+import org.code.bank.exception.AccountNotFoundException;
+import org.code.bank.infrastructure.AccountJpaRepository;
 import org.code.bank.usecase.CreditUseCase;
 import org.code.bank.usecase.DebitUseCase;
 import org.code.bank.usecase.TransferUseCase;
@@ -17,7 +20,7 @@ public class BalanceServiceImpl implements BalanceService {
 	private final CreditUseCase creditUseCase;
 	private final DebitUseCase debitUseCase;
 	private final TransferUseCase transferUseCase;
-
+    private final AccountJpaRepository accountJpaRepository;
 	@Override
 	public void credit(String accountId, long amount, String transactionId) {
 		creditUseCase.credit(new BalanceRequest(accountId, amount, transactionId));
@@ -35,6 +38,8 @@ public class BalanceServiceImpl implements BalanceService {
 
 	@Override
 	public long getBalance(String accountId) {
-		return 0;
+		return accountJpaRepository.findByAccountId(accountId)
+				.map(AccountEntity::getAmount)
+				.orElseThrow(()-> new AccountNotFoundException(accountId));
 	}
 }

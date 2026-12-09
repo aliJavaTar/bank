@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 
-class TransactionExpirationJobShould {
+class TransactionExpirationJobShouldTest {
 
 	private static final Instant NOW = Instant.parse("2026-01-01T12:00:00Z");
 

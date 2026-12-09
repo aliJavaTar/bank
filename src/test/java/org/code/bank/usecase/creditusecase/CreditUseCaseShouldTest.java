@@ -19,7 +19,7 @@ import org.springframework.context.annotation.Import;
 
 @SpringBootTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import(TestcontainersConfiguration.class)
-class CreditUseCaseShould {
+class CreditUseCaseShouldTest {
 
 	@Autowired
 	private CreditUseCase creditUseCase;
