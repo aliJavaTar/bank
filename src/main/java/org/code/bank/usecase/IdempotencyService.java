@@ -3,6 +3,7 @@ package org.code.bank.usecase;
 import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
+import org.code.bank.entity.transaction.Status;
 import org.code.bank.entity.transaction.TransactionEntity;
 import org.code.bank.entity.transaction.TransactionType;
 import org.code.bank.exception.TransactionNotCompletedException;
@@ -39,7 +40,10 @@ public class IdempotencyService {
 
 	public void replayCompleted(String transactionId) {
 		transactionJpaRepository.findByTransactionId(transactionId)
-				.filter(TransactionEntity::isCompleted)
-				.orElseThrow(() -> new TransactionNotCompletedException(transactionId));
+				.filter(entity -> Status.incompleteStatuses().contains(entity.getStatus()))
+				.map(TransactionEntity::getStatus)
+				.ifPresent(status -> {
+					throw new TransactionNotCompletedException(transactionId, status);
+				});
 	}
 }

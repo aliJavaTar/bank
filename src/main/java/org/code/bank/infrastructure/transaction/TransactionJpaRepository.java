@@ -19,8 +19,4 @@ public interface TransactionJpaRepository extends JpaRepository<TransactionEntit
 	Optional<TransactionEntity> findByTransactionId(String transactionId);
 
 	List<TransactionEntity> findByStatusAndExpiresAtBefore(Status status, Instant now);
-
-//	@Lock(LockModeType.PESSIMISTIC_WRITE)
-//	@Query("select transaction from TransactionEntity transaction where transaction.id = :id ")
-//	Optional<TransactionEntity> findByIdAndStatusForUpdate(@Param("id") Long id, @Param("status") Status status);
 }
