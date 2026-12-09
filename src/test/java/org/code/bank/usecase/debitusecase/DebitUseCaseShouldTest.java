@@ -61,7 +61,6 @@ class DebitUseCaseShouldTest {
 				.singleElement()
 				.satisfies(accountTransaction -> {
 					Assertions.assertThat(accountTransaction.getTransferredAmount()).isEqualTo(12L);
-					Assertions.assertThat(accountTransaction.getBalanceBefore()).isEqualTo(20L);
 				});
 	}
 

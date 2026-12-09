@@ -41,8 +41,7 @@ public class TransferUseCase {
 		}
 
 		LockedAccounts accounts = lockAccountsInDeterministicOrder(request);
-		long sourceBalanceBefore = accounts.source().getAmount();
-		long destinationBalanceBefore = accounts.destination().getAmount();
+
 		if (accountJpaRepository.decreaseBalanceIfSufficient(request.sourceAccountId(), request.amount()) == 0) {
 			throw new InsufficientBalanceException(request.sourceAccountId(), request.amount());
 		}
@@ -51,9 +50,9 @@ public class TransferUseCase {
 		transaction.get().complete();
 		TransactionEntity transactionEntity = transactionJpaRepository.save(transaction.get());
 		accountTransactionJpaRepository.save(
-				new AccountTransaction(accounts.source(), transactionEntity, -request.amount(), sourceBalanceBefore));
+				new AccountTransaction(accounts.source(), transactionEntity, -request.amount()));
 		accountTransactionJpaRepository.save(
-				new AccountTransaction(accounts.destination(), transactionEntity, request.amount(), destinationBalanceBefore));
+				new AccountTransaction(accounts.destination(), transactionEntity, request.amount()));
 	}
 
 	private LockedAccounts lockAccountsInDeterministicOrder(TransferRequest request) {

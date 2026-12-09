@@ -1,4 +1,9 @@
 package org.code.bank.usecase.dto;
 
-public record TransferRequest(String sourceAccountId, String destinationAccountId, long amount, String transactionId) {
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+
+public record TransferRequest(@NotBlank String sourceAccountId, @NotBlank String destinationAccountId,
+							  @NotNull long amount,
+							  @NotBlank String transactionId) {
 }

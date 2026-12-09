@@ -52,7 +52,6 @@ class CreditUseCaseShouldTest {
 				.singleElement()
 				.satisfies(accountTransaction -> {
 					Assertions.assertThat(accountTransaction.getTransferredAmount()).isEqualTo(12L);
-					Assertions.assertThat(accountTransaction.getBalanceBefore()).isEqualTo(1L);
 				});
 
 	}

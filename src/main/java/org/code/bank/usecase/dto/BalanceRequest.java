@@ -1,4 +1,9 @@
 package org.code.bank.usecase.dto;
 
-public record BalanceRequest(String accountId, long amount, String transactionId) {
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
+
+public record BalanceRequest(@NotBlank String accountId, @NotNull @Positive long amount,
+							 @NotBlank String transactionId) {
 }

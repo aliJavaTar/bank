@@ -23,6 +23,12 @@ import org.springframework.context.annotation.Import;
 @Import(TestcontainersConfiguration.class)
 class TransferUseCaseShouldTest {
 
+	private static final String TRANSFER_SOURCE_1 = "transfer-source-1";
+
+	private static final String TRANSFER_DESTINATION_1 = "transfer-destination-1";
+
+	private static final String TRANSFER_TRANSACTION_1 = "transfer-transaction-1";
+
 	@Autowired
 	private TransferUseCase transferUseCase;
 
@@ -37,24 +43,23 @@ class TransferUseCaseShouldTest {
 
 	@Test
 	void transfer_whenAccountsExist_movesTheSameAmountAndSavesBothEntries() {
-		accountJpaRepository.saveAndFlush(new AccountEntity("transfer-source-1", 100L));
-		accountJpaRepository.saveAndFlush(new AccountEntity("transfer-destination-1", 20L));
+		accountJpaRepository.saveAndFlush(new AccountEntity(TRANSFER_SOURCE_1, 100L));
+		accountJpaRepository.saveAndFlush(new AccountEntity(TRANSFER_DESTINATION_1, 20L));
 
 		transferUseCase.transfer(new TransferRequest(
-				"transfer-source-1", "transfer-destination-1", 30L, "transfer-transaction-1"));
+				TRANSFER_SOURCE_1, TRANSFER_DESTINATION_1, 30L, TRANSFER_TRANSACTION_1));
 
-		assertBalance("transfer-source-1", 70L);
-		assertBalance("transfer-destination-1", 50L);
-		Assertions.assertThat(transactionJpaRepository.findByTransactionId("transfer-transaction-1"))
-				.hasValueSatisfying(transaction -> Assertions.assertThat(transaction.getStatus())
-						.isEqualTo(Status.COMPLETED));
+		assertBalance(TRANSFER_SOURCE_1, 70L);
+		assertBalance(TRANSFER_DESTINATION_1, 50L);
+		Assertions.assertThat(transactionJpaRepository.findByTransactionId(TRANSFER_TRANSACTION_1))
+				.hasValueSatisfying(transaction -> Assertions.assertThat(transaction.getStatus()).isEqualTo(Status.COMPLETED));
+
 		Assertions.assertThat(accountTransactionJpaRepository.findAll())
-				.filteredOn(entry -> entry.getTransaction().getTransactionId().equals("transfer-transaction-1"))
-				.extracting(entry -> entry.getAccount().getAccountId(), AccountTransaction::getTransferredAmount,
-						AccountTransaction::getBalanceBefore)
+				.filteredOn(entry -> entry.getTransaction().getTransactionId().equals(TRANSFER_TRANSACTION_1))
+				.extracting(entry -> entry.getAccount().getAccountId(), AccountTransaction::getTransferredAmount)
 				.containsExactlyInAnyOrder(
-						Assertions.tuple("transfer-source-1", -30L, 100L),
-						Assertions.tuple("transfer-destination-1", 30L, 20L));
+						Assertions.tuple(TRANSFER_SOURCE_1, 30),
+						Assertions.tuple(TRANSFER_DESTINATION_1, 30));
 	}
 
 	@Test

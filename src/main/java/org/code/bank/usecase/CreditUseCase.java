@@ -29,7 +29,8 @@ public class CreditUseCase {
 	public void credit(BalanceRequest request) {
 		AccountEntity.validateAmount(request.amount());
 
-		Optional<TransactionEntity> transaction = idempotencyService.claim(request.transactionId(), TransactionType.CREDIT);
+		Optional<TransactionEntity> transaction =
+				idempotencyService.claim(request.transactionId(), TransactionType.CREDIT);
 		if (transaction.isEmpty()) {
 			idempotencyService.replayCompleted(request.transactionId());
 			return;
@@ -37,10 +38,9 @@ public class CreditUseCase {
 
 		AccountEntity account = accountJpaRepository.findByAccountId(request.accountId())
 				.orElseThrow(() -> new AccountNotFoundException(request.accountId()));
-		long amountBefore = account.getAmount();
 		accountJpaRepository.increaseBalance(request.accountId(), request.amount());
 		transaction.get().complete();
 		TransactionEntity transactionEntity = transactionJpaRepository.save(transaction.get());
-		accountTransactionJpaRepository.save(new AccountTransaction(account, transactionEntity, request.amount(), amountBefore));
+		accountTransactionJpaRepository.save(new AccountTransaction(account, transactionEntity, request.amount()));
 	}
 }

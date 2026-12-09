@@ -38,13 +38,13 @@ public class DebitUseCase {
 
 		AccountEntity account = accountJpaRepository.findByAccountId(request.accountId())
 				.orElseThrow(() -> new AccountNotFoundException(request.accountId()));
-		long amountBefore = account.getAmount();
+
 		if (accountJpaRepository.decreaseBalanceIfSufficient(request.accountId(), request.amount()) == 0) {
 			throw new InsufficientBalanceException(request.accountId(), request.amount());
 		}
 
 		transaction.get().complete();
 		TransactionEntity transactionEntity = transactionJpaRepository.save(transaction.get());
-		accountTransactionJpaRepository.save(new AccountTransaction(account, transactionEntity, request.amount(), amountBefore));
+		accountTransactionJpaRepository.save(new AccountTransaction(account, transactionEntity, request.amount()));
 	}
 }

@@ -35,13 +35,9 @@ public class AccountTransaction extends BaseEntity {
 	@Column(nullable = false, name = "transferred-amount")
 	private Long transferredAmount;
 
-	@Column(nullable = false, name = "balance-before")
-	private Long balanceBefore;
-
-	public AccountTransaction(AccountEntity account, TransactionEntity transaction, Long transferredAmount, Long balanceBefore) {
+	public AccountTransaction(AccountEntity account, TransactionEntity transaction, Long transferredAmount) {
 		this.account = account;
 		this.transaction = transaction;
 		this.transferredAmount = transferredAmount;
-		this.balanceBefore = balanceBefore;
 	}
 }
