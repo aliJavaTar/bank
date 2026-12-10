@@ -11,6 +11,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -47,6 +48,10 @@ public class TransactionEntity extends BaseEntity {
 
 	@OneToMany(mappedBy = "transaction")
 	private List<AccountTransaction> accountTransactions;
+
+	@Version
+	@Column(nullable = false)
+	private Long version;
 
 
 	public TransactionEntity(TransactionType type, String transactionId, int expiration) {

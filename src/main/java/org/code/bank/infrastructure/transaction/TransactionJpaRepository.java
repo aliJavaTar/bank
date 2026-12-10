@@ -16,6 +16,5 @@ public interface TransactionJpaRepository extends JpaRepository<TransactionEntit
 
 	Optional<TransactionEntity> findByTransactionId(String transactionId);
 
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	List<TransactionEntity> findByStatusAndExpiresAtBefore(Status status, Instant now);
 }
