@@ -2,6 +2,7 @@ package org.code.bank.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -15,10 +16,18 @@ import org.code.bank.entity.transaction.TransactionEntity;
 @Entity
 @Table(
 		name = "account_transactions",
-		uniqueConstraints = @UniqueConstraint(
-				name = "uk_account_transaction",
-				columnNames = { "account_id", "transaction_id" }
-		)
+		uniqueConstraints = {
+				@UniqueConstraint(
+						name = "uk_account_transaction",
+						columnNames = {"account_id", "transaction_id"}
+				)
+		},
+		indexes = {
+				@Index(
+						name = "idx_account_transactions_transaction_id",
+						columnList = "transaction_id"
+				)
+		}
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

@@ -139,6 +139,16 @@
 					CHECK (status IN (1, 2, 3));
 		</sql>
 
+		<createIndex tableName="transactions"
+					 indexName="idx_transactions_status_expires_at">
+			<column name="status"/>
+			<column name="expires_at"/>
+		</createIndex>
+
+		<createIndex tableName="account_transactions"
+					 indexName="idx_account_transactions_transaction_id">
+			<column name="transaction_id"/>
+		</createIndex>
 	</changeSet>
 
 </databaseChangeLog>

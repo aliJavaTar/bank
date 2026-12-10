@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <databaseChangeLog
-        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+		xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.32.xsd">
 
-    <changeSet id="001-initial-schema" author="ali">
-        <sqlFile path="db/changelog/001-initial-schema.xml"
-                 relativeToChangelogFile="false"
-                 splitStatements="true"
-                 endDelimiter=";"/>
-    </changeSet>
+	<include file="001-initial-schema.xml"
+			 relativeToChangelogFile="true"/>
 
 </databaseChangeLog>
