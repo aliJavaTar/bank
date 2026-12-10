@@ -6,7 +6,7 @@ import org.code.bank.entity.AccountEntity;
 import org.code.bank.entity.AccountTransaction;
 import org.code.bank.entity.transaction.Status;
 import org.code.bank.exception.InsufficientBalanceException;
-import org.code.bank.exception.InvalidAmountException;
+import jakarta.validation.ConstraintViolationException;
 import org.code.bank.exception.SameAccountTransferException;
 import org.code.bank.infrastructure.AccountJpaRepository;
 import org.code.bank.infrastructure.AccountTransactionJpaRepository;
@@ -58,8 +58,8 @@ class TransferUseCaseShouldTest {
 				.filteredOn(entry -> entry.getTransaction().getTransactionId().equals(TRANSFER_TRANSACTION_1))
 				.extracting(entry -> entry.getAccount().getAccountId(), AccountTransaction::getTransferredAmount)
 				.containsExactlyInAnyOrder(
-						Assertions.tuple(TRANSFER_SOURCE_1, 30),
-						Assertions.tuple(TRANSFER_DESTINATION_1, 30));
+						Assertions.tuple(TRANSFER_SOURCE_1, -30L),
+						Assertions.tuple(TRANSFER_DESTINATION_1, 30L));
 	}
 
 	@Test
@@ -106,7 +106,7 @@ class TransferUseCaseShouldTest {
 	void transfer_whenAmountIsNegative_rejectsTheRequest() {
 		Assertions.assertThatThrownBy(() -> transferUseCase.transfer(new TransferRequest(
 						"transfer-negative-source", "transfer-negative-destination", -1L, "transfer-negative-transaction")))
-				.isInstanceOf(InvalidAmountException.class);
+				.isInstanceOf(ConstraintViolationException.class);
 	}
 
 	private void assertBalance(String accountId, long expectedAmount) {

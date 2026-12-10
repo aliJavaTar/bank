@@ -5,7 +5,7 @@ import org.code.bank.TestcontainersConfiguration;
 import org.code.bank.entity.AccountEntity;
 import org.code.bank.entity.transaction.Status;
 import org.code.bank.exception.AccountNotFoundException;
-import org.code.bank.exception.InvalidAmountException;
+import jakarta.validation.ConstraintViolationException;
 import org.code.bank.infrastructure.AccountJpaRepository;
 import org.code.bank.infrastructure.AccountTransactionJpaRepository;
 import org.code.bank.infrastructure.transaction.TransactionJpaRepository;
@@ -86,6 +86,6 @@ class CreditUseCaseShouldTest {
 	@Test
 	void credit_whenAmountIsNegative_throwsException() {
 		Assertions.assertThatThrownBy(() -> creditUseCase.credit(new BalanceRequest("account-1", -1L, "transaction-3")))
-				.isInstanceOf(InvalidAmountException.class);
+				.isInstanceOf(ConstraintViolationException.class);
 	}
 }

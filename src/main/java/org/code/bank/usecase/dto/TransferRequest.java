@@ -1,9 +1,10 @@
 package org.code.bank.usecase.dto;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public record TransferRequest(@NotBlank String sourceAccountId, @NotBlank String destinationAccountId,
-							  @NotNull long amount,
-							  @NotBlank String transactionId) {
+							  @Positive long amount,
+							  @NotBlank @Size(max = 100) String transactionId) {
 }

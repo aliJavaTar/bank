@@ -2,6 +2,9 @@ package org.code.bank.usecase;
 
 import java.util.Optional;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+
 import lombok.RequiredArgsConstructor;
 import org.code.bank.entity.AccountEntity;
 import org.code.bank.entity.AccountTransaction;
@@ -18,9 +21,11 @@ import org.code.bank.usecase.transfer.model.LockedAccounts;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 @RequiredArgsConstructor
 @Service
+@Validated
 public class TransferUseCase {
 
 	private final AccountJpaRepository accountJpaRepository;
@@ -29,7 +34,7 @@ public class TransferUseCase {
 	private final IdempotencyService idempotencyService;
 
 	@Transactional
-	public void transfer(TransferRequest request) {
+	public void transfer(@NotNull @Valid TransferRequest request) {
 		AccountEntity.validateAmount(request.amount());
 		validateDifferentAccounts(request.sourceAccountId(), request.destinationAccountId());
 
@@ -47,7 +52,7 @@ public class TransferUseCase {
 		}
 		accountJpaRepository.increaseBalance(request.destinationAccountId(), request.amount());
 
-		transaction.get().complete();
+		transaction.ifPresent(TransactionEntity::complete);
 		TransactionEntity transactionEntity = transactionJpaRepository.save(transaction.get());
 		accountTransactionJpaRepository.save(
 				new AccountTransaction(accounts.source(), transactionEntity, -request.amount()));

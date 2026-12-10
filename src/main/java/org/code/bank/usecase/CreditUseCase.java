@@ -2,6 +2,9 @@ package org.code.bank.usecase;
 
 import java.util.Optional;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+
 import lombok.RequiredArgsConstructor;
 import org.code.bank.entity.AccountEntity;
 import org.code.bank.entity.AccountTransaction;
@@ -15,9 +18,11 @@ import org.code.bank.usecase.dto.BalanceRequest;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 @RequiredArgsConstructor
 @Service
+@Validated
 public class CreditUseCase {
 
 	private final AccountJpaRepository accountJpaRepository;
@@ -26,7 +31,7 @@ public class CreditUseCase {
 	private final IdempotencyService idempotencyService;
 
 	@Transactional
-	public void credit(BalanceRequest request) {
+	public void credit(@NotNull @Valid BalanceRequest request) {
 		AccountEntity.validateAmount(request.amount());
 
 		Optional<TransactionEntity> transaction =
@@ -39,7 +44,7 @@ public class CreditUseCase {
 		AccountEntity account = accountJpaRepository.findByAccountId(request.accountId())
 				.orElseThrow(() -> new AccountNotFoundException(request.accountId()));
 		accountJpaRepository.increaseBalance(request.accountId(), request.amount());
-		transaction.get().complete();
+		transaction.ifPresent(TransactionEntity::complete);
 		TransactionEntity transactionEntity = transactionJpaRepository.save(transaction.get());
 		accountTransactionJpaRepository.save(new AccountTransaction(account, transactionEntity, request.amount()));
 	}

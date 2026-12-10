@@ -16,7 +16,7 @@ import org.code.bank.entity.AccountEntity;
 import org.code.bank.entity.transaction.Status;
 import org.code.bank.exception.AccountNotFoundException;
 import org.code.bank.exception.InsufficientBalanceException;
-import org.code.bank.exception.InvalidAmountException;
+import jakarta.validation.ConstraintViolationException;
 import org.code.bank.infrastructure.AccountJpaRepository;
 import org.code.bank.infrastructure.AccountTransactionJpaRepository;
 import org.code.bank.infrastructure.transaction.TransactionJpaRepository;
@@ -102,7 +102,7 @@ class DebitUseCaseShouldTest {
 	void debit_whenAmountIsNegative_throwsException() {
 		Assertions.assertThatThrownBy(() -> debitUseCase.debit(
 					new BalanceRequest("debit-account-1", -1L, "debit-negative-transaction")))
-				.isInstanceOf(InvalidAmountException.class);
+				.isInstanceOf(ConstraintViolationException.class);
 	}
 
 	@Test

@@ -11,4 +11,7 @@
                  splitStatements="true"
                  endDelimiter=";"/>
     </changeSet>
+
+    <include file="db/changelog/002-remove-account-transaction-balance-before.xml"
+             relativeToChangelogFile="false"/>
 </databaseChangeLog>
