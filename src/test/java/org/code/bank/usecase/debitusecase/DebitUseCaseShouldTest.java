@@ -146,7 +146,7 @@ class DebitUseCaseShouldTest {
 
 	private RuntimeException resultOf(Future<RuntimeException> future) {
 		try {
-			return future.get();
+			return future.get(10, TimeUnit.SECONDS);
 		} catch (Exception exception) {
 			throw new AssertionError(exception);
 		}

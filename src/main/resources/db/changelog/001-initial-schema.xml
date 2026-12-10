@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+		xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.32.xsd"
+		objectQuotingStrategy="QUOTE_ALL_OBJECTS">
+
+	<changeSet id="001-initial-schema" author="ali">
+
+		<createSequence sequenceName="accounts_seq"
+						startValue="1"
+						incrementBy="50"/>
+
+		<createSequence sequenceName="transactions_seq"
+						startValue="1"
+						incrementBy="50"/>
+
+		<createSequence sequenceName="account_transactions_seq"
+						startValue="1"
+						incrementBy="50"/>
+
+		<createTable tableName="accounts">
+
+			<column name="id" type="BIGINT">
+				<constraints primaryKey="true"
+							 primaryKeyName="pk_accounts"
+							 nullable="false"/>
+			</column>
+
+			<column name="created_at" type="TIMESTAMP(6) WITH TIME ZONE">
+				<constraints nullable="false"/>
+			</column>
+
+			<column name="account_id" type="VARCHAR(255)">
+				<constraints nullable="false"
+							 unique="true"
+							 uniqueConstraintName="uk_accounts_account_id"/>
+			</column>
+
+			<column name="amount" type="BIGINT">
+				<constraints nullable="false"/>
+			</column>
+
+		</createTable>
+
+		<createTable tableName="transactions">
+
+			<column name="id" type="BIGINT">
+				<constraints primaryKey="true"
+							 primaryKeyName="pk_transactions"
+							 nullable="false"/>
+			</column>
+
+			<column name="created_at" type="TIMESTAMP(6) WITH TIME ZONE">
+				<constraints nullable="false"/>
+			</column>
+
+			<column name="transaction_id" type="VARCHAR(100)">
+				<constraints nullable="false"
+							 unique="true"
+							 uniqueConstraintName="uk_transactions_transaction_id"/>
+			</column>
+
+			<column name="type" type="INTEGER">
+				<constraints nullable="false"/>
+			</column>
+
+			<column name="status" type="INTEGER">
+				<constraints nullable="false"/>
+			</column>
+
+			<column name="expires_at" type="TIMESTAMP(6) WITH TIME ZONE">
+				<constraints nullable="false"/>
+			</column>
+
+			<column name="version" type="BIGINT">
+				<constraints nullable="false"/>
+			</column>
+
+		</createTable>
+
+		<createTable tableName="account_transactions">
+
+			<column name="id" type="BIGINT">
+				<constraints primaryKey="true"
+							 primaryKeyName="pk_account_transactions"
+							 nullable="false"/>
+			</column>
+
+			<column name="created_at" type="TIMESTAMP(6) WITH TIME ZONE">
+				<constraints nullable="false"/>
+			</column>
+
+			<column name="account_id" type="BIGINT">
+				<constraints nullable="false"/>
+			</column>
+
+			<column name="transaction_id" type="BIGINT">
+				<constraints nullable="false"/>
+			</column>
+
+			<column name="transferred-amount" type="BIGINT">
+				<constraints nullable="false"/>
+			</column>
+
+		</createTable>
+
+		<addUniqueConstraint
+				tableName="account_transactions"
+				columnNames="account_id, transaction_id"
+				constraintName="uk_account_transaction"/>
+
+		<addForeignKeyConstraint
+				baseTableName="account_transactions"
+				baseColumnNames="account_id"
+				referencedTableName="accounts"
+				referencedColumnNames="id"
+				constraintName="fk_account_transactions_account"/>
+
+		<addForeignKeyConstraint
+				baseTableName="account_transactions"
+				baseColumnNames="transaction_id"
+				referencedTableName="transactions"
+				referencedColumnNames="id"
+				constraintName="fk_account_transactions_transaction"/>
+
+		<sql>
+			ALTER TABLE accounts
+				ADD CONSTRAINT ck_accounts_amount_non_negative
+					CHECK (amount >= 0);
+
+			ALTER TABLE transactions
+				ADD CONSTRAINT ck_transactions_type
+					CHECK (type IN (1, 2, 3));
+
+			ALTER TABLE transactions
+				ADD CONSTRAINT ck_transactions_status
+					CHECK (status IN (1, 2, 3));
+		</sql>
+
+	</changeSet>
+
+</databaseChangeLog>

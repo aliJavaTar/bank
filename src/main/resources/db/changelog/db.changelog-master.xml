@@ -6,12 +6,10 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.32.xsd">
 
     <changeSet id="001-initial-schema" author="ali">
-        <sqlFile path="db/changelog/001-initial-schema.sql"
+        <sqlFile path="db/changelog/001-initial-schema.xml"
                  relativeToChangelogFile="false"
                  splitStatements="true"
                  endDelimiter=";"/>
     </changeSet>
 
-    <include file="db/changelog/002-remove-account-transaction-balance-before.xml"
-             relativeToChangelogFile="false"/>
 </databaseChangeLog>
