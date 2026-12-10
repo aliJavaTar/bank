@@ -59,15 +59,15 @@ public class TransactionEntity extends BaseEntity {
 
 
 	public void complete() {
-		if (Instant.now().isAfter(expiresAt)) {
+		if (Instant.now().isAfter(expiresAt) || !status.equals(Status.IN_PROGRESS)) {
 			throw new IllegalStateException("Transaction has expired");
 		}
-
 		this.status = Status.COMPLETED;
-
 	}
 
 	public void fail() {
-		this.status = Status.FAILED;
+		if (status.equals(Status.IN_PROGRESS)) {
+			this.status = Status.FAILED;
+		}
 	}
 }

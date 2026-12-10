@@ -41,7 +41,7 @@ public class CreditUseCase {
 			return;
 		}
 
-		AccountEntity account = accountJpaRepository.findByAccountId(request.accountId())
+		AccountEntity account = accountJpaRepository.findByAccountIdForUpdate(request.accountId())
 				.orElseThrow(() -> new AccountNotFoundException(request.accountId()));
 		accountJpaRepository.increaseBalance(request.accountId(), request.amount());
 		transaction.ifPresent(TransactionEntity::complete);

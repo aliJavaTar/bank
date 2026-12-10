@@ -41,7 +41,7 @@ public class DebitUseCase {
 			return;
 		}
 
-		AccountEntity account = accountJpaRepository.findByAccountId(request.accountId())
+		AccountEntity account = accountJpaRepository.findByAccountIdForUpdate(request.accountId())
 				.orElseThrow(() -> new AccountNotFoundException(request.accountId()));
 
 		if (accountJpaRepository.decreaseBalanceIfSufficient(request.accountId(), request.amount()) == 0) {
