@@ -20,6 +20,7 @@ public class TransactionExpirationJob {
 	private final TransactionJpaRepository transactionJpaRepository;
 	private final Clock clock;
 
+	@Transactional
 	@Scheduled(fixedDelayString = "${transaction.expiration-check-delay-ms}")
 	public void failExpiredTransactions() {
 		transactionJpaRepository.findByStatusAndExpiresAtBefore(Status.IN_PROGRESS, Instant.now(clock))
