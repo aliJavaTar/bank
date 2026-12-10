@@ -104,6 +104,9 @@
 				<constraints nullable="false"/>
 			</column>
 
+			<column name="direction" type="INTEGER">
+				<constraints nullable="false"/>
+			</column>
 		</createTable>
 
 		<addUniqueConstraint
@@ -125,19 +128,6 @@
 				referencedColumnNames="id"
 				constraintName="fk_account_transactions_transaction"/>
 
-		<sql>
-			ALTER TABLE accounts
-				ADD CONSTRAINT ck_accounts_amount_non_negative
-					CHECK (amount >= 0);
-
-			ALTER TABLE transactions
-				ADD CONSTRAINT ck_transactions_type
-					CHECK (type IN (1, 2, 3));
-
-			ALTER TABLE transactions
-				ADD CONSTRAINT ck_transactions_status
-					CHECK (status IN (1, 2, 3));
-		</sql>
 
 		<createIndex tableName="transactions"
 					 indexName="idx_transactions_status_expires_at">

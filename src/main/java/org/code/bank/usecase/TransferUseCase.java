@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.code.bank.entity.AccountEntity;
 import org.code.bank.entity.AccountTransaction;
+import org.code.bank.entity.transaction.Direction;
 import org.code.bank.entity.transaction.TransactionEntity;
 import org.code.bank.entity.transaction.TransactionType;
 import org.code.bank.exception.AccountNotFoundException;
@@ -55,9 +56,9 @@ public class TransferUseCase {
 		transaction.ifPresent(TransactionEntity::complete);
 		TransactionEntity transactionEntity = transactionJpaRepository.save(transaction.get());
 		accountTransactionJpaRepository.save(
-				new AccountTransaction(accounts.source(), transactionEntity, -request.amount()));
+				new AccountTransaction(accounts.source(), transactionEntity, request.amount(), Direction.DEBIT));
 		accountTransactionJpaRepository.save(
-				new AccountTransaction(accounts.destination(), transactionEntity, request.amount()));
+				new AccountTransaction(accounts.destination(), transactionEntity, request.amount(),Direction.CREDIT));
 	}
 
 	private LockedAccounts lockAccountsInDeterministicOrder(TransferRequest request) {

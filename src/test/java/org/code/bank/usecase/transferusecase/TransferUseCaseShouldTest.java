@@ -6,13 +6,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import jakarta.validation.ConstraintViolationException;
+
 import org.assertj.core.api.Assertions;
 import org.code.bank.TestcontainersConfiguration;
 import org.code.bank.entity.AccountEntity;
 import org.code.bank.entity.AccountTransaction;
+import org.code.bank.entity.transaction.Direction;
 import org.code.bank.entity.transaction.Status;
 import org.code.bank.exception.InsufficientBalanceException;
-import jakarta.validation.ConstraintViolationException;
 import org.code.bank.exception.SameAccountTransferException;
 import org.code.bank.infrastructure.AccountJpaRepository;
 import org.code.bank.infrastructure.AccountTransactionJpaRepository;
@@ -52,23 +54,43 @@ class TransferUseCaseShouldTest {
 
 	@Test
 	void transfer_whenAccountsExist_movesTheSameAmountAndSavesBothEntries() {
-		accountJpaRepository.saveAndFlush(new AccountEntity(TRANSFER_SOURCE_1, 100L));
-		accountJpaRepository.saveAndFlush(new AccountEntity(TRANSFER_DESTINATION_1, 20L));
+		accountJpaRepository.saveAndFlush(
+				new AccountEntity(TRANSFER_SOURCE_1, 100L));
+
+		accountJpaRepository.saveAndFlush(
+				new AccountEntity(TRANSFER_DESTINATION_1, 20L));
 
 		transferUseCase.transfer(new TransferRequest(
-				TRANSFER_SOURCE_1, TRANSFER_DESTINATION_1, 30L, TRANSFER_TRANSACTION_1));
+				TRANSFER_SOURCE_1,
+				TRANSFER_DESTINATION_1,
+				30L,
+				TRANSFER_TRANSACTION_1));
 
 		assertBalance(TRANSFER_SOURCE_1, 70L);
 		assertBalance(TRANSFER_DESTINATION_1, 50L);
-		Assertions.assertThat(transactionJpaRepository.findByTransactionId(TRANSFER_TRANSACTION_1))
-				.hasValueSatisfying(transaction -> Assertions.assertThat(transaction.getStatus()).isEqualTo(Status.COMPLETED));
+
+		Assertions.assertThat(
+						transactionJpaRepository.findByTransactionId(TRANSFER_TRANSACTION_1))
+				.hasValueSatisfying(transaction ->
+						Assertions.assertThat(transaction.getStatus())
+								.isEqualTo(Status.COMPLETED));
 
 		Assertions.assertThat(accountTransactionJpaRepository.findAll())
-				.filteredOn(entry -> entry.getTransaction().getTransactionId().equals(TRANSFER_TRANSACTION_1))
-				.extracting(entry -> entry.getAccount().getAccountId(), AccountTransaction::getTransferredAmount)
+				.filteredOn(entry -> entry.getTransaction()
+						.getTransactionId()
+						.equals(TRANSFER_TRANSACTION_1))
+				.extracting(
+						entry -> entry.getAccount()
+								.getAccountId(),
+						AccountTransaction::getTransferredAmount,
+						AccountTransaction::getDirection
+				)
 				.containsExactlyInAnyOrder(
-						Assertions.tuple(TRANSFER_SOURCE_1, -30L),
-						Assertions.tuple(TRANSFER_DESTINATION_1, 30L));
+						Assertions.tuple(
+								TRANSFER_SOURCE_1, 30L, Direction.DEBIT),
+						Assertions.tuple(
+								TRANSFER_DESTINATION_1, 30L, Direction.CREDIT)
+				);
 	}
 
 	@Test

@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import org.assertj.core.api.Assertions;
 import org.code.bank.TestcontainersConfiguration;
 import org.code.bank.entity.AccountEntity;
+import org.code.bank.entity.transaction.Direction;
 import org.code.bank.entity.transaction.Status;
 import org.code.bank.exception.AccountNotFoundException;
 import org.code.bank.exception.InsufficientBalanceException;
@@ -63,6 +64,8 @@ class DebitUseCaseShouldTest {
 				.singleElement()
 				.satisfies(accountTransaction -> {
 					Assertions.assertThat(accountTransaction.getTransferredAmount()).isEqualTo(12L);
+					Assertions.assertThat(accountTransaction.getDirection())
+							.isEqualTo(Direction.DEBIT);
 				});
 	}
 

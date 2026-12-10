@@ -1,6 +1,7 @@
 package org.code.bank.entity;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -11,7 +12,9 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.code.bank.entity.transaction.Direction;
 import org.code.bank.entity.transaction.TransactionEntity;
+import org.code.bank.infrastructure.DirectionConverter;
 
 @Entity
 @Table(
@@ -44,9 +47,16 @@ public class AccountTransaction extends BaseEntity {
 	@Column(nullable = false, name = "transferred-amount")
 	private Long transferredAmount;
 
-	public AccountTransaction(AccountEntity account, TransactionEntity transaction, Long transferredAmount) {
+	@Convert(converter = DirectionConverter.class)
+	@Column(nullable = false)
+	private Direction direction;
+
+
+	public AccountTransaction(AccountEntity account, TransactionEntity transaction, Long transferredAmount
+			, Direction direction) {
 		this.account = account;
 		this.transaction = transaction;
 		this.transferredAmount = transferredAmount;
+		this.direction = direction;
 	}
 }
