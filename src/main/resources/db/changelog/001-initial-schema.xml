@@ -139,6 +139,29 @@
 					 indexName="idx_account_transactions_transaction_id">
 			<column name="transaction_id"/>
 		</createIndex>
+
+
+		<sql>
+			ALTER TABLE accounts
+				ADD CONSTRAINT ck_accounts_amount
+					CHECK (amount >= 0);
+
+			ALTER TABLE account_transactions
+				ADD CONSTRAINT ck_account_transactions_amount
+					CHECK ("transferred-amount" > 0);
+
+			ALTER TABLE account_transactions
+				ADD CONSTRAINT ck_account_transactions_direction
+					CHECK (direction IN (1, 2));
+
+			ALTER TABLE transactions
+				ADD CONSTRAINT ck_transactions_type
+					CHECK (type IN (1, 2, 3));
+
+			ALTER TABLE transactions
+				ADD CONSTRAINT ck_transactions_status
+					CHECK (status IN (1, 2, 3));
+		</sql>
 	</changeSet>
 
 </databaseChangeLog>
