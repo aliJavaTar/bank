@@ -1,5 +1,11 @@
 package org.code.bank.usecase.transferusecase;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
 import org.assertj.core.api.Assertions;
 import org.code.bank.TestcontainersConfiguration;
 import org.code.bank.entity.AccountEntity;
@@ -18,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @SpringBootTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import(TestcontainersConfiguration.class)
@@ -112,5 +119,104 @@ class TransferUseCaseShouldTest {
 	private void assertBalance(String accountId, long expectedAmount) {
 		Assertions.assertThat(accountJpaRepository.findByAccountId(accountId))
 				.hasValueSatisfying(account -> Assertions.assertThat(account.getAmount()).isEqualTo(expectedAmount));
+	}
+
+	@Test
+	void transfer_whenRequestsRunInOppositeDirections_doesNotDeadlock()
+			throws Exception {
+
+		String source = "transfer-concurrent-source";
+		String destination = "transfer-concurrent-destination";
+
+		accountJpaRepository.saveAndFlush(
+				new AccountEntity(source, 1000L));
+
+		accountJpaRepository.saveAndFlush(
+				new AccountEntity(destination, 1000L));
+
+		ExecutorService executorService = Executors.newFixedThreadPool(2);
+
+		CountDownLatch ready = new CountDownLatch(2);
+		CountDownLatch start = new CountDownLatch(1);
+
+		try {
+			Future<Void> first = executorService.submit(() -> {
+				ready.countDown();
+				start.await();
+
+				transferUseCase.transfer(new TransferRequest(
+						source, destination, 100L, "transfer-concurrent-1"));
+
+				return null;
+			});
+
+			Future<Void> second = executorService.submit(() -> {
+				ready.countDown();
+				start.await();
+
+				transferUseCase.transfer(new TransferRequest(
+						destination, source, 50L, "transfer-concurrent-2"));
+
+				return null;
+			});
+
+			Assertions.assertThat(ready.await(5, TimeUnit.SECONDS))
+					.isTrue();
+
+			start.countDown();
+
+			first.get(10, TimeUnit.SECONDS);
+			second.get(10, TimeUnit.SECONDS);
+
+			assertBalance(source, 950L);
+			assertBalance(destination, 1050L);
+
+			Assertions.assertThat(transactionJpaRepository
+							.findByTransactionId("transfer-concurrent-1"))
+					.hasValueSatisfying(transaction ->
+							Assertions.assertThat(transaction.getStatus())
+									.isEqualTo(Status.COMPLETED));
+
+			Assertions.assertThat(transactionJpaRepository
+							.findByTransactionId("transfer-concurrent-2"))
+					.hasValueSatisfying(transaction ->
+							Assertions.assertThat(transaction.getStatus())
+									.isEqualTo(Status.COMPLETED));
+
+		} finally {
+			executorService.shutdownNow();
+		}
+	}
+
+	@Test
+	void transfer_whenDestinationCreditFails_rollsBackBothBalances() {
+		String source = "transfer-rollback-source";
+		String destination = "transfer-rollback-destination";
+		String transactionId = "transfer-rollback-transaction";
+
+		accountJpaRepository.saveAndFlush(
+				new AccountEntity(source, 100L));
+
+		accountJpaRepository.saveAndFlush(
+				new AccountEntity(destination, Long.MAX_VALUE));
+
+		Assertions.assertThatThrownBy(() ->
+						transferUseCase.transfer(new TransferRequest(
+								source, destination, 10L, transactionId)))
+				.isInstanceOf(DataIntegrityViolationException.class);
+
+		assertBalance(source, 100L);
+		assertBalance(destination, Long.MAX_VALUE);
+
+		Assertions.assertThat(transactionJpaRepository
+						.findByTransactionId(transactionId))
+				.hasValueSatisfying(transaction ->
+						Assertions.assertThat(transaction.getStatus())
+								.isEqualTo(Status.IN_PROGRESS));
+
+		Assertions.assertThat(accountTransactionJpaRepository.findAll())
+				.filteredOn(entry -> entry.getTransaction()
+						.getTransactionId().equals(transactionId))
+				.isEmpty();
 	}
 }
